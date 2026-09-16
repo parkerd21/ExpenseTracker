@@ -3,6 +3,7 @@ import java.io.BufferedWriter;
 import java.io.FileWriter;
 import java.io.File;
 import java.io.IOException;
+import java.math.BigDecimal;
 
 // to run from command line
 public class ExpenseTracker 
@@ -21,8 +22,6 @@ public class ExpenseTracker
 
     public static void main(String [] args) 
     {
-      // System.out.println("Hello World!!");
-
         for (String arg : args) 
         {
           System.out.println(arg);
@@ -33,11 +32,11 @@ public class ExpenseTracker
         switch (expenseAction) 
         {
           case ADD:
-              // Handle ADD action
-              handleAddAction(args);
+              addExpense(args);
               break;
           case UPDATE:
               // Handle UPDATE action
+              // updateExpense(args);
               break;
           case DELETE:
               // Handle DELETE action
@@ -51,7 +50,7 @@ public class ExpenseTracker
         }
     }
 
-    private static void handleAddAction(String[] args) 
+    public static void addExpense(String[] args) 
     {
       // Implement logic to add an expense
       boolean hasDescription = args[1].equalsIgnoreCase("--description");
@@ -60,18 +59,22 @@ public class ExpenseTracker
       boolean hasAmount = args[3].equalsIgnoreCase("--amount");
       String amount = hasAmount ? args[4] : "";
 
-      String id;
-      writeToFile("\"" + description + "\" " + amount, FILE_PATH);
+      Expense expense = new Expense(description, new BigDecimal(amount));
 
+      writeToFile(expense, FILE_PATH);
 
     }
 
-    private static void writeToFile(String data, String filePath) {
+    public static void writeToFile(Expense expense, String filePath) 
+    {
+      String data = expense.getId() + " " + expense.getDate() + " \"" + expense.getDescription() + "\" " + expense.getAmount();
       File file = new File(filePath);
-        try (BufferedWriter writer = new BufferedWriter(new FileWriter(file, true))) {
+        try (BufferedWriter writer = new BufferedWriter(new FileWriter(file, true))) 
+        {
             writer.write(data);
             writer.newLine();
-        } catch (IOException e) {
+        } catch (IOException e) 
+        {
             e.printStackTrace();
         }
     }
