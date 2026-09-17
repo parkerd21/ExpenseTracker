@@ -4,6 +4,10 @@ import java.io.FileWriter;
 import java.io.File;
 import java.io.IOException;
 import java.math.BigDecimal;
+import java.nio.file.Path;
+import java.nio.file.Files;
+import java.util.ArrayList;
+import java.util.List;
 
 // to run from command line
 public class ExpenseTracker 
@@ -22,33 +26,33 @@ public class ExpenseTracker
 
     public static void main(String [] args) 
     {
-        for (String arg : args) 
-        {
-          System.out.print(arg + " ");
-        }
-        String action = args.length > 0 ? args[0] : "";
-        EXPENSE_ACTION expenseAction = EXPENSE_ACTION.valueOf(action.toUpperCase());
+      for (String arg : args) 
+      {
+        System.out.print(arg + " ");
+      }
+      String action = args.length > 0 ? args[0] : "";
+      EXPENSE_ACTION expenseAction = EXPENSE_ACTION.valueOf(action.toUpperCase());
 
-        switch (expenseAction) 
-        {
-          // add --description "Lunch" --amount 20
-          case ADD:
-              addExpense(args);
-              break;
-          case UPDATE:
-            // update --id ABC12 --description "Pizza" --amount 15
-              // updateExpense(args);
-              break;
-          case DELETE:
-              // Handle DELETE action
-              break;
-          case LIST:
-              // Handle LIST action
-              break;
-          case SUMMARY:
-              // Handle SUMMARY action
-              break;
-        }
+      switch (expenseAction) 
+      {
+        // add --description "Lunch" --amount 20
+        case ADD:
+          addExpense(args);
+          break;
+        case UPDATE:
+          // update --id ABC12 --description "Pizza" --amount 15
+          // updateExpense(args);
+          break;
+        case DELETE:
+          // Handle DELETE action
+          break;
+        case LIST:
+          // Handle LIST action
+          break;
+        case SUMMARY:
+          // Handle SUMMARY action
+          break;
+      }
     }
 
     public static void addExpense(String[] args) 
@@ -70,21 +74,31 @@ public class ExpenseTracker
       }
 
       Expense expense = new Expense(description, new BigDecimal(amount));
-      writeToFile(expense, FILE_PATH);
+      writeToFile(expense.toString(), FILE_PATH);
     }
 
-    public static void writeToFile(Expense expense, String filePath) 
+    public static List<String> readFromFile(String filePath)
     {
-      String data = expense.getId() + " " + expense.getDate() + " \"" + expense.getDescription() + "\" " + expense.getAmount();
+      try {
+        return Files.readAllLines(Path.of(filePath));
+      } catch (IOException e)
+      {
+        e.printStackTrace();
+        return new ArrayList<>();
+      }
+    }
+
+    public static void writeToFile(String expenseString, String filePath) 
+    {
       File file = new File(filePath);
-        try (BufferedWriter writer = new BufferedWriter(new FileWriter(file, true))) 
-        {
-            writer.write(data);
-            writer.newLine();
-        } catch (IOException e) 
-        {
-            e.printStackTrace();
-        }
+      try (BufferedWriter writer = new BufferedWriter(new FileWriter(file, true))) 
+      {
+        writer.write(expenseString);
+        writer.newLine();
+      } catch (IOException e) 
+      {
+        e.printStackTrace();
+      }
     }
 
 }
