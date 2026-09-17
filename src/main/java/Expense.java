@@ -79,4 +79,9 @@ public class Expense
   {
     return this.date;
   }
+
+  public int getMonth()
+  {
+    return this.date.getMonth().getValue();
+  }
 }
