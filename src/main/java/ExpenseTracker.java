@@ -1,13 +1,13 @@
-
-import java.io.BufferedWriter;
-import java.io.FileWriter;
 import java.io.File;
-import java.io.IOException;
 import java.math.BigDecimal;
-import java.nio.file.Path;
 import java.time.LocalDate;
-import java.nio.file.Files;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+import java.util.function.Function;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.core.type.TypeReference;
 
 // to run from command line
 public class ExpenseTracker 
@@ -23,7 +23,7 @@ public class ExpenseTracker
   static final String MONTH = "--month";
   static final String DATE = "--date";
 
-  private static final String FILE_PATH = "src/main/resources/expenses.txt";
+  private static final String FILE_PATH = "src/main/resources/expenses.json";
 
     public static void main(String [] args) throws Exception
     {
@@ -56,7 +56,7 @@ public class ExpenseTracker
       }
     }
 
-    public static void addExpense(String[] args) 
+    public static void addExpense(String[] args) throws Exception
     {
       String description = "";
       String amount = "";
@@ -78,7 +78,12 @@ public class ExpenseTracker
       }
 
       Expense expense = new Expense(null, description, new BigDecimal(amount), date);
-      writeLineToFile(expense.toString(), FILE_PATH);
+      
+      // read from file first to append since writing directly will not append
+      List<Expense> fileData = readLinesFromFile(FILE_PATH);
+      fileData.add(expense);
+
+      writeLinesToFile(fileData, FILE_PATH);
     }
 
     public static void updateExpense(String[] args) throws Exception
@@ -117,60 +122,41 @@ public class ExpenseTracker
             break;
         }
       }
-      // Expense updatedExpense = new Expense(description, amount, date);
+      List<Expense> fileLineExpenses = readLinesFromFile(FILE_PATH);
+      Map<String, Expense> expenseMap = fileLineExpenses.stream().collect(Collectors.toMap(Expense::getId, Function.identity()));
 
-      List<String> fileLines = readLinesFromFile(FILE_PATH);
-
-      String targetLine = getLineById(id, fileLines);
-      Expense existingExpense = Expense.fromLine(targetLine);
+      Expense targetExpense = expenseMap.get(id);
       
-      existingExpense.setDescription(description != null ? description : existingExpense.getDescription());
-      existingExpense.setAmount(amount != null ? amount : existingExpense.getAmount());
-      existingExpense.setDate(date != null ? date : existingExpense.getDate());
+      targetExpense.setDescription(description != null ? description : targetExpense.getDescription());
+      targetExpense.setAmount(amount != null ? amount : targetExpense.getAmount());
+      targetExpense.setDate(date != null ? date : targetExpense.getDate());
 
-      updateFileLine(fileLines, id, existingExpense.toString(), FILE_PATH);
+      writeLinesToFile(fileLineExpenses, FILE_PATH);
     }
 
-    public static String getLineById(String id, List<String> fileLines) throws Exception
-    {
-      for (String line : fileLines)
-      {
-        if (line.startsWith(id))
-        {
-          return line;
-        }
-      }
-      throw new Exception("Could not find expense to update");
-    }
-
-    public static void updateFileLine(List<String> fileLines, String targetId, String newLine, String filePath) throws Exception
-    {
-      for (int i = 0; i < fileLines.size(); i++)
-      {
-        if (fileLines.get(i).startsWith(targetId))
-        {
-          fileLines.set(i, newLine);
-        }
-      }
-      Files.write(Path.of(filePath), fileLines);
-    }
-
-    public static List<String> readLinesFromFile(String filePath) throws Exception
-    {
-      return Files.readAllLines(Path.of(filePath));
-    }
-
-    public static void writeLineToFile(String line, String filePath) 
+    public static List<Expense> readLinesFromFile(String filePath) throws Exception
     {
       File file = new File(filePath);
-      try (BufferedWriter writer = new BufferedWriter(new FileWriter(file, true))) 
+      List<Expense> expenses = new ArrayList<>();
+      ObjectMapper mapper = new ObjectMapper();
+      
+      if (file.exists() && file.length() > 0)
       {
-        writer.write(line);
-        writer.newLine();
-      } catch (IOException e) 
+        expenses = mapper.readValue(file, new TypeReference<List<Expense>>() {});
+        // list = mapper.readValue(file, new TypeReference<List<Map<String, Object>>>(){}); TODO maybe have another method that does this one since we need a map of them anyway to update by id
+      } 
+      else
       {
-        e.printStackTrace();
+        expenses = new ArrayList<>();
       }
+
+      return expenses;
+    }
+
+    public static void writeLinesToFile(List<Expense> expenses, String filePath) 
+    {
+      ObjectMapper mapper = new ObjectMapper();
+      mapper.writerWithDefaultPrettyPrinter().writeValue(new File(filePath), expenses);
     }
 
 }

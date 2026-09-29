@@ -1,7 +1,12 @@
 import java.math.BigDecimal;
 import java.time.LocalDate;
+
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonPropertyOrder;
+
 import java.security.SecureRandom;
 
+@JsonPropertyOrder ({"id", "description", "amount", "date"})
 public class Expense
 {
   private String id;
@@ -118,6 +123,7 @@ public class Expense
     }
   }
 
+  @JsonIgnore
   public int getMonth()
   {
     return this.date.getMonth().getValue();
