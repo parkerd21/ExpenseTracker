@@ -2,8 +2,10 @@ import java.io.File;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.HashMap;
 import java.util.stream.Collectors;
 import java.util.function.Function;
 import tools.jackson.databind.ObjectMapper;
@@ -45,7 +47,8 @@ public class ExpenseTracker
           updateExpense(args);
           break;
         case DELETE:
-          // Handle DELETE action
+          // delete --id 1234
+          // deleteExpense(args);
           break;
         case LIST:
           // Handle LIST action
@@ -80,10 +83,10 @@ public class ExpenseTracker
       Expense expense = new Expense(null, description, new BigDecimal(amount), date);
       
       // read from file first to append since writing directly will not append
-      List<Expense> fileData = readLinesFromFile(FILE_PATH);
-      fileData.add(expense);
+      Map<String, Expense> expenseMap = readLinesFromFileAsMap(FILE_PATH);
+      expenseMap.put(expense.getId(), expense);
 
-      writeLinesToFile(fileData, FILE_PATH);
+      writeLinesToFile(expenseMap, FILE_PATH);
     }
 
     public static void updateExpense(String[] args) throws Exception
@@ -122,8 +125,8 @@ public class ExpenseTracker
             break;
         }
       }
-      List<Expense> fileLineExpenses = readLinesFromFile(FILE_PATH);
-      Map<String, Expense> expenseMap = fileLineExpenses.stream().collect(Collectors.toMap(Expense::getId, Function.identity()));
+
+      Map<String, Expense> expenseMap = readLinesFromFileAsMap(FILE_PATH);
 
       Expense targetExpense = expenseMap.get(id);
       
@@ -131,29 +134,34 @@ public class ExpenseTracker
       targetExpense.setAmount(amount != null ? amount : targetExpense.getAmount());
       targetExpense.setDate(date != null ? date : targetExpense.getDate());
 
-      writeLinesToFile(fileLineExpenses, FILE_PATH);
+      writeLinesToFile(expenseMap, FILE_PATH);
     }
 
-    public static List<Expense> readLinesFromFile(String filePath) throws Exception
+    // public static void deleteExpense(String[] args)
+    // {
+    //   List<expense>
+    // }
+
+    public static Map<String, Expense> readLinesFromFileAsMap(String filePath) throws Exception
     {
       File file = new File(filePath);
-      List<Expense> expenses = new ArrayList<>();
+      // List<Expense> expenses = new ArrayList<>();
+      Map<String, Expense> expenses = new HashMap<>();
       ObjectMapper mapper = new ObjectMapper();
       
       if (file.exists() && file.length() > 0)
       {
-        expenses = mapper.readValue(file, new TypeReference<List<Expense>>() {});
-        // list = mapper.readValue(file, new TypeReference<List<Map<String, Object>>>(){}); TODO maybe have another method that does this one since we need a map of them anyway to update by id
+        expenses = mapper.readValue(file, new TypeReference<Map<String, Expense>>(){});
       } 
       else
       {
-        expenses = new ArrayList<>();
+        expenses = new HashMap<>();
       }
 
       return expenses;
     }
 
-    public static void writeLinesToFile(List<Expense> expenses, String filePath) 
+    public static void writeLinesToFile(Map<String, Expense> expenses, String filePath) 
     {
       ObjectMapper mapper = new ObjectMapper();
       mapper.writerWithDefaultPrettyPrinter().writeValue(new File(filePath), expenses);
