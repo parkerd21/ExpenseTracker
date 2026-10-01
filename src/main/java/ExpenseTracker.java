@@ -1,13 +1,8 @@
 import java.io.File;
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.List;
 import java.util.Map;
 import java.util.HashMap;
-import java.util.stream.Collectors;
-import java.util.function.Function;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.core.type.TypeReference;
 
@@ -40,15 +35,15 @@ public class ExpenseTracker
       {
         // add --description "Lunch" --amount 20
         case ADD:
-          addExpense(args);
+          addExpense(args, FILE_PATH);
           break;
         case UPDATE:
           // update --id H4MOM --description "Pizza" --amount 15
-          updateExpense(args);
+          updateExpense(args, FILE_PATH);
           break;
         case DELETE:
           // delete --id 1234
-          // deleteExpense(args);
+          deleteExpense(args, FILE_PATH);
           break;
         case LIST:
           // Handle LIST action
@@ -59,7 +54,7 @@ public class ExpenseTracker
       }
     }
 
-    public static void addExpense(String[] args) throws Exception
+    public static void addExpense(String[] args, String filePath) throws Exception
     {
       String description = "";
       String amount = "";
@@ -83,13 +78,13 @@ public class ExpenseTracker
       Expense expense = new Expense(null, description, new BigDecimal(amount), date);
       
       // read from file first to append since writing directly will not append
-      Map<String, Expense> expenseMap = readLinesFromFileAsMap(FILE_PATH);
+      Map<String, Expense> expenseMap = readLinesFromFileAsMap(filePath);
       expenseMap.put(expense.getId(), expense);
 
-      writeLinesToFile(expenseMap, FILE_PATH);
+      writeLinesToFile(expenseMap, filePath);
     }
 
-    public static void updateExpense(String[] args) throws Exception
+    public static void updateExpense(String[] args, String filePath) throws Exception
     {
       String id = null;
       String description = null;
@@ -126,7 +121,7 @@ public class ExpenseTracker
         }
       }
 
-      Map<String, Expense> expenseMap = readLinesFromFileAsMap(FILE_PATH);
+      Map<String, Expense> expenseMap = readLinesFromFileAsMap(filePath);
 
       Expense targetExpense = expenseMap.get(id);
       
@@ -134,13 +129,16 @@ public class ExpenseTracker
       targetExpense.setAmount(amount != null ? amount : targetExpense.getAmount());
       targetExpense.setDate(date != null ? date : targetExpense.getDate());
 
-      writeLinesToFile(expenseMap, FILE_PATH);
+      writeLinesToFile(expenseMap, filePath);
     }
 
-    // public static void deleteExpense(String[] args)
-    // {
-    //   List<expense>
-    // }
+    public static void deleteExpense(String[] args, String filePath) throws Exception
+    {
+      String id = args[2];
+      Map<String, Expense> expenseMap = readLinesFromFileAsMap(filePath);
+      expenseMap.remove(id);
+      writeLinesToFile(expenseMap, filePath);
+    }
 
     public static Map<String, Expense> readLinesFromFileAsMap(String filePath) throws Exception
     {
