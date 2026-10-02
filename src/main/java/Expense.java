@@ -6,7 +6,7 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import java.security.SecureRandom;
 
-@JsonPropertyOrder ({"id", "description", "amount", "date"})
+@JsonPropertyOrder ({"id", "date", "amount", "description"})
 public class Expense
 {
   private String id;
@@ -74,7 +74,7 @@ public class Expense
   @Override 
   public String toString()
   {
-    return this.id +  ",\"" + this.description + "\"," + this.amount + "," + this.date;
+    return this.id +  ", \"" + this.date + "\", " + this.amount + ", " + this.description;
   }
 
 

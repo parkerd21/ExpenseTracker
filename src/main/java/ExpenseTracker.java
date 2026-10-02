@@ -28,6 +28,7 @@ public class ExpenseTracker
       {
         System.out.print(arg + " ");
       }
+      System.out.println();
       String action = args.length > 0 ? args[0] : "";
       EXPENSE_ACTION expenseAction = EXPENSE_ACTION.valueOf(action.toUpperCase());
 
@@ -46,7 +47,7 @@ public class ExpenseTracker
           deleteExpense(args, FILE_PATH);
           break;
         case LIST:
-          // Handle LIST action
+          listExpenses(args, FILE_PATH);
           break;
         case SUMMARY:
           // Handle SUMMARY action
@@ -138,6 +139,17 @@ public class ExpenseTracker
       Map<String, Expense> expenseMap = readLinesFromFileAsMap(filePath);
       expenseMap.remove(id);
       writeLinesToFile(expenseMap, filePath);
+    }
+
+    public static void listExpenses(String[] args, String filePath) throws Exception
+    {
+      Map<String, Expense> expenseMap = readLinesFromFileAsMap(filePath);
+      String format = "%-6s %-12s %-7s %s %n";
+      System.out.printf(format, "ID", "Date", "Amount", "Description");
+      for (Expense expense : expenseMap.values())
+      {
+        System.out.printf(format, expense.getId(), expense.getDate(), expense.getAmount(), expense.getDescription());
+      }
     }
 
     public static Map<String, Expense> readLinesFromFileAsMap(String filePath) throws Exception
