@@ -33,23 +33,6 @@ public class Expense
     setAmount(amount);
   }
 
-  public static Expense fromLine(String expenseLine)
-  {
-    if (expenseLine == null || expenseLine.isBlank())
-    {
-      return new Expense();
-    }
-    
-    String[] words = expenseLine.split(",");
-    
-    String parsedId = words[0];
-    String parsedDescription = words[1];
-    BigDecimal parsedAmount = new BigDecimal(words[2]);
-    LocalDate parsedDate = LocalDate.parse(words[3]);
-
-    return new Expense(parsedId, parsedDescription, parsedAmount, parsedDate);
-  }
-
   private static String generateId() 
   {
     StringBuilder sb = new StringBuilder(ID_LENGTH);
@@ -76,7 +59,6 @@ public class Expense
   {
     return this.id +  ", \"" + this.date + "\", " + this.amount + ", " + this.description;
   }
-
 
   public String getId()
   {
