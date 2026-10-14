@@ -4,11 +4,8 @@ import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.Map;
 
-import tools.jackson.core.type.TypeReference;
-import tools.jackson.databind.ObjectMapper;
-
-public class ExpenseService {
-  
+public class ExpenseService 
+{
   enum EXPENSE_ACTION 
   {
     ADD, UPDATE, DELETE, LIST, SUMMARY
@@ -20,15 +17,47 @@ public class ExpenseService {
   static final String MONTH = "--month";
   static final String DATE = "--date";
 
-  private final String filePath;
+  private final ExpenseRepository expenseRepository;
 
-  public ExpenseService(String filePath)
+  public ExpenseService(ExpenseRepository expenseRepository)
   {
-    this.filePath = filePath;
+    this.expenseRepository = expenseRepository;
   }
 
+  public void execute(String[] args) throws Exception
+  {
+    for (String arg : args) 
+    {
+      System.out.print(arg + " ");
+    }
+    System.out.println();
+    String action = args.length > 0 ? args[0] : "";
+    EXPENSE_ACTION expenseAction = EXPENSE_ACTION.valueOf(action.toUpperCase());
 
-  public void addExpense(String[] args) throws Exception
+    switch (expenseAction) 
+    {
+      // add --description "Lunch" --amount 20
+      case ADD:
+        addExpense(args);
+        break;
+      case UPDATE:
+        // update --id H4MOM --description "Pizza" --amount 15
+        updateExpense(args);
+        break;
+      case DELETE:
+        // delete --id 1234
+        deleteExpense(args);
+        break;
+      case LIST:
+        listExpenses(args);
+        break;
+      case SUMMARY:
+        showSummary(args);
+        break;
+    }
+  }
+
+  void addExpense(String[] args) throws Exception
   {
     String description = "";
     String amount = "";
@@ -51,13 +80,13 @@ public class ExpenseService {
     Expense expense = new Expense(null, description, new BigDecimal(amount), date);
       
     // read from file first to append since writing directly will not append
-    Map<String, Expense> expenseMap = readLinesFromFileAsMap();
+    Map<String, Expense> expenseMap = expenseRepository.readLinesFromFileAsMap();
     expenseMap.put(expense.getId(), expense);
 
-    writeLinesToFile(expenseMap);
+    expenseRepository.writeLinesToFile(expenseMap);
   }
 
-  public void updateExpense(String[] args) throws Exception
+  void updateExpense(String[] args) throws Exception
   {
     String id = null;
     String description = null;
@@ -94,7 +123,7 @@ public class ExpenseService {
       }
     }
 
-    Map<String, Expense> expenseMap = readLinesFromFileAsMap();
+    Map<String, Expense> expenseMap = expenseRepository.readLinesFromFileAsMap();
 
     Expense targetExpense = expenseMap.get(id);
     
@@ -102,20 +131,20 @@ public class ExpenseService {
     targetExpense.setAmount(amount != null ? amount : targetExpense.getAmount());
     targetExpense.setDate(date != null ? date : targetExpense.getDate());
 
-    writeLinesToFile(expenseMap);
+    expenseRepository.writeLinesToFile(expenseMap);
   }
 
-  public void deleteExpense(String[] args) throws Exception
+  void deleteExpense(String[] args) throws Exception
   {
     String id = args[2];
-    Map<String, Expense> expenseMap = readLinesFromFileAsMap();
+    Map<String, Expense> expenseMap = expenseRepository.readLinesFromFileAsMap();
     expenseMap.remove(id);
-    writeLinesToFile(expenseMap);
+    expenseRepository.writeLinesToFile(expenseMap);
   }
 
-  public void listExpenses(String[] args) throws Exception
+  void listExpenses(String[] args) throws Exception
   {
-    Map<String, Expense> expenseMap = readLinesFromFileAsMap();
+    Map<String, Expense> expenseMap = expenseRepository.readLinesFromFileAsMap();
     String format = "%-6s %-12s %-7s %s %n";
     System.out.printf(format, "ID", "Date", "Amount", "Description");
     for (Expense expense : expenseMap.values())
@@ -124,34 +153,9 @@ public class ExpenseService {
     }
   }
 
-  public void showSummary(String[] args)
+  void showSummary(String[] args)
   {
 
     
-  }
-
-  public Map<String, Expense> readLinesFromFileAsMap() throws Exception
-  {
-    File file = new File(filePath);
-    // List<Expense> expenses = new ArrayList<>();
-    Map<String, Expense> expenses = new HashMap<>();
-    ObjectMapper mapper = new ObjectMapper();
-    
-    if (file.exists() && file.length() > 0)
-    {
-      expenses = mapper.readValue(file, new TypeReference<Map<String, Expense>>(){});
-    } 
-    else
-    {
-      expenses = new HashMap<>();
-    }
-
-    return expenses;
-  }
-
-  public void writeLinesToFile(Map<String, Expense> expenses) 
-  {
-    ObjectMapper mapper = new ObjectMapper();
-    mapper.writerWithDefaultPrettyPrinter().writeValue(new File(filePath), expenses);
   }
 }
