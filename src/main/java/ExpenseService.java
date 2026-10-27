@@ -14,7 +14,7 @@ public class ExpenseService
   static final String DESCRIPTION = "--description";
   static final String AMOUNT = "--amount";
   static final String ID = "--id";
-  static final String MONTH = "--month";
+static final String MONTH = "--month";
   static final String DATE = "--date";
 
   private final ExpenseRepository expenseRepository;
@@ -24,7 +24,7 @@ public class ExpenseService
     this.expenseRepository = expenseRepository;
   }
 
-  public void execute(String[] args) throws Exception
+  public String execute(String[] args) throws Exception
   {
     for (String arg : args) 
     {
@@ -34,27 +34,30 @@ public class ExpenseService
     String action = args.length > 0 ? args[0] : "";
     EXPENSE_ACTION expenseAction = EXPENSE_ACTION.valueOf(action.toUpperCase());
 
+    String response = "Command not recognized. Please check entry and try again";
+
     switch (expenseAction) 
     {
       // add --description "Lunch" --amount 20
       case ADD:
         addExpense(args);
-        break;
+        return "expense added";
       case UPDATE:
         // update --id H4MOM --description "Pizza" --amount 15
         updateExpense(args);
-        break;
+        return "expense updated";
       case DELETE:
         // delete --id 1234
         deleteExpense(args);
-        break;
+        return "expense deleted";
       case LIST:
-        listExpenses(args);
-        break;
+        listExpenses();
+        return "List shown successfully";
       case SUMMARY:
-        showSummary(args);
-        break;
+        return getSummary(args);
     }
+
+    return response;
   }
 
   void addExpense(String[] args) throws Exception
@@ -142,7 +145,7 @@ public class ExpenseService
     expenseRepository.writeLinesToFile(expenseMap);
   }
 
-  void listExpenses(String[] args) throws Exception
+  void listExpenses() throws Exception
   {
     Map<String, Expense> expenseMap = expenseRepository.readLinesFromFileAsMap();
     String format = "%-6s %-12s %-7s %s %n";
@@ -153,9 +156,29 @@ public class ExpenseService
     }
   }
 
-  void showSummary(String[] args)
+  String getSummary(String[] args)
   {
-
+    int month = -1;
+    for (int i = 1; i < args.length; i++)
+    {
+      switch(args[i])
+      {
+        case MONTH:
+          month = Integer.parseInt(args[i + 1]);
+          break;
+      } 
+    }
     
+    Map<String, Expense> expenseMap = expenseRepository.readLinesFromFileAsMap();
+    
+    BigDecimal total = BigDecimal.ZERO;
+    for (Expense expense : expenseMap.values())
+    {
+      if (month > 0 && expense.getMonth() == month)
+        total = total.add(expense.getAmount());
+      else if (month < 0)
+        total = total.add(expense.getAmount());
+    }
+    return "$" + total;
   }
 }

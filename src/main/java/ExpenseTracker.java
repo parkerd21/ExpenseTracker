@@ -7,7 +7,8 @@ public class ExpenseTracker
   public static void main(String [] args) throws Exception
   {
     ExpenseRepository expenseRepository = new ExpenseRepository(FILE_PATH);
-    new ExpenseService(expenseRepository).execute(args);
+    String response = new ExpenseService(expenseRepository).execute(args);
+    System.out.println(response);
     System.exit(0);
   }
 }
