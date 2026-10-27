@@ -20,7 +20,7 @@ public class ExpenseRepository
     mapper.writerWithDefaultPrettyPrinter().writeValue(new File(filePath), expenses);
   }
 
-  Map<String, Expense> readLinesFromFileAsMap() throws Exception
+  Map<String, Expense> readLinesFromFileAsMap()
   {
     File file = new File(filePath);
     // List<Expense> expenses = new ArrayList<>();
