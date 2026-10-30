@@ -1,5 +1,6 @@
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.Objects;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
@@ -109,5 +110,33 @@ public class Expense
   public int getMonth()
   {
     return this.date.getMonth().getValue();
+
+  @Override
+  public boolean equals(Object obj) {
+    if (this == obj)
+      return true;
+
+    if (obj == null || getClass() != obj.getClass())
+      return false;
+    
+    Expense other = (Expense) obj;
+    if (!Objects.equals(id, other.id)) 
+      return false;
+    if (!Objects.equals(description, other.description)) 
+      return false;
+    if (!Objects.equals(date, other.date))
+      return false;
+
+    if (this.amount == null || other.amount == null)
+      return this.amount == other.amount;
+    return this.amount.compareTo(other.amount) == 0;
+  }
+
+  @Override 
+  public int hashCode()
+  {
+    // Normalize BigDecimal scale for consistent hashing, or use 0 if null
+    Object normalizedAmount = (amount != null) ? amount.stripTrailingZeros() : null;
+    return Objects.hash(id, description, normalizedAmount, date);
   }
 }
