@@ -23,6 +23,11 @@ public class Expense
     this(null, null, BigDecimal.ZERO, LocalDate.now());
   }
 
+  public Expense(String description, BigDecimal amount, LocalDate date)
+  {
+    this(null, description, amount, date);
+  }
+
   public Expense(String id, String description, BigDecimal amount, LocalDate date)
   {
     if (id == null || id.isBlank())
@@ -110,6 +115,7 @@ public class Expense
   public int getMonth()
   {
     return this.date.getMonth().getValue();
+  }
 
   @Override
   public boolean equals(Object obj) {
