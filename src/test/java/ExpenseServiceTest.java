@@ -3,23 +3,86 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.when;
 import java.math.BigDecimal;
+import java.time.Clock;
+import java.time.Instant;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.HashMap;
 import java.util.Map;
 
 @ExtendWith(MockitoExtension.class)
 public class ExpenseServiceTest 
 {
-
+  @Spy 
+  private Clock fixedClock = Clock.fixed(
+    Instant.parse("2026-10-27T00:00:00Z"), 
+    ZoneId.of("UTC")
+  );
+   
   @InjectMocks
   private ExpenseService expenseService;
 
   @Mock
   ExpenseRepository expenseRepository;
+
+  @Test
+  public void testAddExpense_add_throwsException()
+  {
+    assertThrows(Exception.class, () -> {
+      expenseService.addExpense(new String[]{"add"});
+    });
+  }
+
+  @Test
+  public void testAddExpense_add_amount_throwsException()
+  {
+    assertThrows(Exception.class, () -> {
+      expenseService.addExpense(new String[]{"add", "--amount"});
+    });
+  }
+
+  @Test 
+  public void testAddExpense_add_amount_NaN_throwsException()
+  {
+    assertThrows(Exception.class, () -> {
+      expenseService.addExpense(new String[]{"add", "--amount", "one"});
+    });
+  }
+
+  @Test
+  public void testAddExpense_add_amount_10() throws Exception
+  {
+    Expense expected = new Expense("", new BigDecimal("10"), LocalDate.now(fixedClock));
+    Expense actualExpense = expenseService.addExpense(new String[]{"add", "--amount", "10"});
+
+    assertExpense(actualExpense, expected);
+  }
+
+  @Test 
+  public void testAddExpense_description_check() throws Exception
+  {
+    Expense expected = new Expense("Pizza Hut", new BigDecimal("25"), LocalDate.now(fixedClock));
+    Expense actualExpense = expenseService.addExpense(new String[]{"add", "--amount", "25", "--description", "Pizza Hut"});
+
+    assertExpense(actualExpense, expected);
+  }
+
+  @Test
+  public void testAddExpense_date_check() throws Exception
+  { 
+    Expense expected = new Expense("", new BigDecimal("50"), LocalDate.of(2026, 11, 1));
+    Expense actualExpense = expenseService.addExpense(new String[]{"add", "--date", "2026-11-01", "--amount", "50.00"});
+
+    assertExpense(actualExpense, expected);
+  }
+
 
   @Test
   public void testGetSummary_noExpenses()
@@ -93,5 +156,12 @@ public class ExpenseServiceTest
 
      String summary = expenseService.getSummary(new String[]{"summary", "--month", "8"});
      assertEquals("$50250", summary);
+  }
+
+  private void assertExpense(Expense actualExpense, Expense expected)
+  {
+    assertEquals(actualExpense.getAmount().compareTo(expected.getAmount()), 0);
+    assertEquals(actualExpense.getDescription(), expected.getDescription());
+    assertEquals(actualExpense.getDate(), expected.getDate());
   }
 }

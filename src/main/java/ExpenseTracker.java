@@ -1,4 +1,4 @@
-
+import java.time.Clock;
 // to run from command line
 public class ExpenseTracker 
 {
@@ -7,8 +7,15 @@ public class ExpenseTracker
   public static void main(String [] args) throws Exception
   {
     ExpenseRepository expenseRepository = new ExpenseRepository(FILE_PATH);
-    String response = new ExpenseService(expenseRepository).execute(args);
-    System.out.println(response);
+    try 
+    {
+      String response = new ExpenseService(expenseRepository, Clock.systemDefaultZone()).execute(args);
+      System.out.println(response);
+    }
+    catch (Exception e)
+    {
+      System.err.println("Error: Could not complete the command. Please check your input and try again.");
+    }
     System.exit(0);
   }
 }

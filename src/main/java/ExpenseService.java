@@ -1,8 +1,7 @@
-import java.io.File;
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.util.HashMap;
 import java.util.Map;
+import java.time.Clock;
 
 public class ExpenseService 
 {
@@ -14,14 +13,16 @@ public class ExpenseService
   static final String DESCRIPTION = "--description";
   static final String AMOUNT = "--amount";
   static final String ID = "--id";
-static final String MONTH = "--month";
+  static final String MONTH = "--month";
   static final String DATE = "--date";
 
+  private final Clock clock;
   private final ExpenseRepository expenseRepository;
 
-  public ExpenseService(ExpenseRepository expenseRepository)
+  public ExpenseService(ExpenseRepository expenseRepository, Clock clock)
   {
     this.expenseRepository = expenseRepository;
+    this.clock = clock;
   }
 
   public String execute(String[] args) throws Exception
@@ -40,8 +41,8 @@ static final String MONTH = "--month";
     {
       // add --description "Lunch" --amount 20
       case ADD:
-        addExpense(args);
-        return "expense added";
+        Expense expense = addExpense(args);
+        return "expense added: " + expense.toString();
       case UPDATE:
         // update --id H4MOM --description "Pizza" --amount 15
         updateExpense(args);
@@ -60,11 +61,11 @@ static final String MONTH = "--month";
     return response;
   }
 
-  void addExpense(String[] args) throws Exception
+  Expense addExpense(String[] args) throws Exception
   {
     String description = "";
-    String amount = "";
-    LocalDate date = LocalDate.now();
+    String amount = null;
+    LocalDate date = LocalDate.now(clock);
     for(int i = 1; i < args.length; i++)
     {
       switch (args[i])
@@ -80,6 +81,7 @@ static final String MONTH = "--month";
           break;
       }
     }
+
     Expense expense = new Expense(null, description, new BigDecimal(amount), date);
       
     // read from file first to append since writing directly will not append
@@ -87,6 +89,7 @@ static final String MONTH = "--month";
     expenseMap.put(expense.getId(), expense);
 
     expenseRepository.writeLinesToFile(expenseMap);
+    return expense;
   }
 
   void updateExpense(String[] args) throws Exception
