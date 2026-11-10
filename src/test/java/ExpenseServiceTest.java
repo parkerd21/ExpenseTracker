@@ -83,6 +83,16 @@ public class ExpenseServiceTest
     assertExpense(actualExpense, expected);
   }
 
+  @Test
+  public void testUpdateExpense_null_args_throws_error() throws Exception
+  {
+    NullPointerException exception = assertThrows(NullPointerException.class, () -> 
+    {
+      expenseService.updateExpense(null);
+    });
+
+    assertEquals("args cannot be null", exception.getMessage());
+  }
 
   @Test
   public void testGetSummary_noExpenses()
