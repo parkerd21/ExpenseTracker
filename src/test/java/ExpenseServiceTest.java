@@ -95,6 +95,17 @@ public class ExpenseServiceTest
   }
 
   @Test
+  public void testUpdateExpense_args_is_empty_throws_error() throws Exception
+  {
+    IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> 
+    {
+      expenseService.updateExpense(new String[]{});
+    });
+
+    assertEquals("args cannot be empty", exception.getMessage());
+  }
+
+  @Test
   public void testGetSummary_noExpenses()
   {
       String summary = expenseService.getSummary(new String[]{"summary"});

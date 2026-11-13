@@ -1,6 +1,7 @@
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Map;
+import java.util.Objects;
 import java.time.Clock;
 
 public class ExpenseService 
@@ -45,8 +46,8 @@ public class ExpenseService
         return "expense added: " + expense.toString();
       case UPDATE:
         // update --id H4MOM --description "Pizza" --amount 15
-        updateExpense(args);
-        return "expense updated";
+        expense = updateExpense(args);
+        return "expense updated: " + expense.toString();
       case DELETE:
         // delete --id 1234
         deleteExpense(args);
@@ -92,8 +93,12 @@ public class ExpenseService
     return expense;
   }
 
-  void updateExpense(String[] args) throws Exception
+  Expense updateExpense(String[] args) throws Exception
   {
+    Objects.requireNonNull(args, "args cannot be null");
+    if (args.length < 1)
+      throw new IllegalArgumentException("args cannot be empty");
+
     String id = null;
     String description = null;
     String amountString = null;
@@ -138,6 +143,7 @@ public class ExpenseService
     targetExpense.setDate(date != null ? date : targetExpense.getDate());
 
     expenseRepository.writeLinesToFile(expenseMap);
+    return targetExpense;
   }
 
   void deleteExpense(String[] args) throws Exception
