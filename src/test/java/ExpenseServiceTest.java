@@ -84,7 +84,7 @@ public class ExpenseServiceTest
   }
 
   @Test
-  public void testUpdateExpense_null_args_throws_error() throws Exception
+  public void testUpdateExpense_null_args_throws_error()
   {
     NullPointerException exception = assertThrows(NullPointerException.class, () -> 
     {
@@ -92,6 +92,17 @@ public class ExpenseServiceTest
     });
 
     assertEquals("args cannot be null", exception.getMessage());
+  }
+
+  @Test 
+  public void testUpdateExpense_one_matching_arg_throws_error()
+  {
+    IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> 
+    {
+      expenseService.updateExpense(new String[]{"update"});
+    });
+
+    assertEquals("args cannot be empty", exception.getMessage());
   }
 
   @Test

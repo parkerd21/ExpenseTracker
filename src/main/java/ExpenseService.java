@@ -96,7 +96,7 @@ public class ExpenseService
   Expense updateExpense(String[] args) throws Exception
   {
     Objects.requireNonNull(args, "args cannot be null");
-    if (args.length < 1)
+    if (args.length < 2)
       throw new IllegalArgumentException("args cannot be empty");
 
     String id = null;
