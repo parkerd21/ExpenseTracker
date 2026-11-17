@@ -1,3 +1,4 @@
+package com.expenses;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Objects;
@@ -17,6 +18,11 @@ public class Expense
   public static final int ID_LENGTH = 5;
   private static final String ALPHANUMERIC = "ABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890";
   private static final SecureRandom random = new SecureRandom();
+
+  public enum EXPENSE_ACTION 
+  {
+    ADD, UPDATE, DELETE, LIST, SUMMARY
+  }
 
   public Expense()
   {

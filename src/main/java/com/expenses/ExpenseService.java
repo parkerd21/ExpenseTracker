@@ -1,16 +1,15 @@
+package com.expenses;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Map;
 import java.util.Objects;
+
+import com.expenses.Expense.EXPENSE_ACTION;
+
 import java.time.Clock;
 
 public class ExpenseService 
 {
-  enum EXPENSE_ACTION 
-  {
-    ADD, UPDATE, DELETE, LIST, SUMMARY
-  }
-
   static final String DESCRIPTION = "--description";
   static final String AMOUNT = "--amount";
   static final String ID = "--id";
@@ -98,6 +97,8 @@ public class ExpenseService
     Objects.requireNonNull(args, "args cannot be null");
     if (args.length < 2)
       throw new IllegalArgumentException("args cannot be empty");
+    EXPENSE_ACTION expenseAction = EXPENSE_ACTION.valueOf(args[0].toUpperCase());
+
 
     String id = null;
     String description = null;
@@ -131,6 +132,8 @@ public class ExpenseService
           if (dateString != null)
             date = LocalDate.parse(dateString);
           break;
+        default:
+          throw new IllegalArgumentException("argument(s) not recognized. Please check input and try again.");
       }
     }
 

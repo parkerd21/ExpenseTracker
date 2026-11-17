@@ -1,3 +1,4 @@
+package com.expenses;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -5,6 +6,11 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
+
+import com.expenses.Expense;
+import com.expenses.ExpenseRepository;
+import com.expenses.ExpenseService;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -104,6 +110,17 @@ public class ExpenseServiceTest
 
     assertEquals("args cannot be empty", exception.getMessage());
   }
+
+  @Test 
+  public void testUpdateExpense_empty_string_args_throws_error()
+  {
+    NullPointerException exception = assertThrows(NullPointerException.class, () -> 
+    {
+      expenseService.updateExpense(new String[]{"", "", ""});
+    });
+  }
+
+
 
   @Test
   public void testUpdateExpense_args_is_empty_throws_error() throws Exception

@@ -1,3 +1,4 @@
+package com.expenses;
 import java.time.Clock;
 // to run from command line
 public class ExpenseTracker 
@@ -9,8 +10,14 @@ public class ExpenseTracker
     ExpenseRepository expenseRepository = new ExpenseRepository(FILE_PATH);
     try 
     {
+      if (args == null || args.length < 1)
+        throw new IllegalArgumentException("Invalid input. Please include a command.");
       String response = new ExpenseService(expenseRepository, Clock.systemDefaultZone()).execute(args);
       System.out.println(response);
+    }
+    catch(IllegalArgumentException e)
+    {
+      System.err.println(e.getLocalizedMessage());
     }
     catch (Exception e)
     {
