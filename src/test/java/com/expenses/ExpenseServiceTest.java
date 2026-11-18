@@ -114,7 +114,7 @@ public class ExpenseServiceTest
   @Test 
   public void testUpdateExpense_empty_string_args_throws_error()
   {
-    NullPointerException exception = assertThrows(NullPointerException.class, () -> 
+    IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> 
     {
       expenseService.updateExpense(new String[]{"", "", ""});
     });

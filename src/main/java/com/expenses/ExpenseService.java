@@ -98,6 +98,8 @@ public class ExpenseService
     if (args.length < 2)
       throw new IllegalArgumentException("args cannot be empty");
     EXPENSE_ACTION expenseAction = EXPENSE_ACTION.valueOf(args[0].toUpperCase());
+    if (!expenseAction.equals(EXPENSE_ACTION.UPDATE))
+      throw new IllegalArgumentException("invalid arguments for update");
 
 
     String id = null;
