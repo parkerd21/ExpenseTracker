@@ -118,6 +118,19 @@ public class ExpenseServiceTest
     {
       expenseService.updateExpense(new String[]{"", "", ""});
     });
+
+    assertEquals("No enum constant com.expenses.Expense.EXPENSE_ACTION.", exception.getMessage());
+  }
+
+  @Test
+  public void testUpdateExpense_command_not_update_throws_error()
+  {
+    IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> 
+    {
+      expenseService.updateExpense(new String[]{"ADD", "", ""});
+    });
+
+    assertEquals("invalid arguments for update", exception.getMessage());
   }
 
 
