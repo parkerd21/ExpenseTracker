@@ -116,10 +116,6 @@ public class ExpenseService
       {
         case ID:
           id = args[i + 1];
-          if (id == null || id.isBlank())
-          {
-            throw new IllegalArgumentException("Must provide the id of the expense you'd like to update");
-          }
           break;
         case DESCRIPTION:
           description = args[i + 1];
@@ -134,10 +130,11 @@ public class ExpenseService
           if (dateString != null)
             date = LocalDate.parse(dateString);
           break;
-        default:
-          throw new IllegalArgumentException("argument(s) not recognized. Please check input and try again.");
       }
     }
+
+    if (id == null || id.isBlank())
+      throw new IllegalArgumentException("Must provide the id of the expense you'd like to update");
 
     Map<String, Expense> expenseMap = expenseRepository.readLinesFromFileAsMap();
 

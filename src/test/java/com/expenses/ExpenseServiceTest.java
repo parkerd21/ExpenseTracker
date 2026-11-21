@@ -133,6 +133,16 @@ public class ExpenseServiceTest
     assertEquals("invalid arguments for update", exception.getMessage());
   }
 
+  @Test 
+  public void testUpdateExpense_update_without_id_throws_error()
+  {
+    IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> 
+    {
+      expenseService.updateExpense(new String[]{"Update", "--description", "Best view ever."});
+    });
+
+    assertEquals("Must provide the id of the expense you'd like to update", exception.getMessage());
+  }
 
 
   @Test
