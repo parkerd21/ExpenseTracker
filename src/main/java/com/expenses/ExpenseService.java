@@ -2,6 +2,7 @@ package com.expenses;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Map;
+import java.util.NoSuchElementException;
 import java.util.Objects;
 
 import com.expenses.Expense.EXPENSE_ACTION;
@@ -139,6 +140,9 @@ public class ExpenseService
     Map<String, Expense> expenseMap = expenseRepository.readLinesFromFileAsMap();
 
     Expense targetExpense = expenseMap.get(id);
+
+    if (targetExpense == null)
+      throw new NoSuchElementException("No expense found with ID: " + id);
     
     targetExpense.setDescription(description != null ? description : targetExpense.getDescription());
     targetExpense.setAmount(amount != null ? amount : targetExpense.getAmount());

@@ -22,6 +22,7 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.NoSuchElementException;
 
 @ExtendWith(MockitoExtension.class)
 public class ExpenseServiceTest 
@@ -142,6 +143,22 @@ public class ExpenseServiceTest
     });
 
     assertEquals("Must provide the id of the expense you'd like to update", exception.getMessage());
+  }
+
+  @Test 
+  public void testUpdateExpense_update_with_bad_id_throws_error()
+  {
+    Map<String, Expense> expenseMap = new HashMap<>();
+    Expense expense = new Expense("a1b2c3", "xbox", new BigDecimal("500"), LocalDate.now());
+    expenseMap.put(expense.getId(), expense);
+    when(expenseRepository.readLinesFromFileAsMap()).thenReturn(expenseMap);
+
+    NoSuchElementException exception = assertThrows(NoSuchElementException.class, () -> 
+    {
+      expenseService.updateExpense(new String[]{"Update", "--description", "Best view ever.", "--id", "abc123"});
+    });
+
+    assertEquals("No expense found with ID: " + "abc123", exception.getMessage());
   }
 
 
