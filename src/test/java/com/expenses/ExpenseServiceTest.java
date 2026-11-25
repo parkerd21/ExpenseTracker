@@ -186,6 +186,22 @@ public class ExpenseServiceTest
     assertExpenseIncludeId(actual, expense);
   }
 
+  @Test 
+  public void testUpdateExpense_description_amount_date_allUpdate() throws Exception
+  {
+    Map<String, Expense> expenseMap = new HashMap<>();
+    Expense expense = new Expense("abc123", "xbox", new BigDecimal("500"), LocalDate.now());
+    expenseMap.put(expense.getId(), expense);
+    when(expenseRepository.readLinesFromFileAsMap()).thenReturn(expenseMap);
+
+    Expense actual = expenseService.updateExpense(new String[]{
+      "Update", "--id", "abc123", "--description", "console", "--amount", "499.99", 
+      "--date", LocalDate.now().minusDays(2).toString()
+    });
+    
+    assertExpenseIncludeId(actual, expense);
+  }
+
   @Test
   public void testGetSummary_noExpenses()
   {
