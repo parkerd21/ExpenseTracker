@@ -163,7 +163,7 @@ public class ExpenseServiceTest
 
 
   @Test
-  public void testUpdateExpense_args_is_empty_throws_error() throws Exception
+  public void testUpdateExpense_args_is_empty_throws_error()
   {
     IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> 
     {
@@ -171,6 +171,19 @@ public class ExpenseServiceTest
     });
 
     assertEquals("args cannot be empty", exception.getMessage());
+  }
+
+  @Test 
+  public void testUpdateExpense_descriptionIsNull_amountIsNull_dateIsNull_doesNoUpdate() throws Exception
+  {
+    Map<String, Expense> expenseMap = new HashMap<>();
+    Expense expense = new Expense("abc123", "xbox", new BigDecimal("500"), LocalDate.now());
+    expenseMap.put(expense.getId(), expense);
+    when(expenseRepository.readLinesFromFileAsMap()).thenReturn(expenseMap);
+
+    Expense actual = expenseService.updateExpense(new String[]{"Update", "--id", "abc123"});
+    
+    assertExpenseIncludeId(actual, expense);
   }
 
   @Test
@@ -252,5 +265,11 @@ public class ExpenseServiceTest
     assertEquals(actualExpense.getAmount().compareTo(expected.getAmount()), 0);
     assertEquals(actualExpense.getDescription(), expected.getDescription());
     assertEquals(actualExpense.getDate(), expected.getDate());
+  }
+
+  private void assertExpenseIncludeId(Expense actualExpense, Expense expected)
+  {
+    assertExpense(actualExpense, expected);
+    assertEquals(actualExpense.getId(), expected.getId());
   }
 }
