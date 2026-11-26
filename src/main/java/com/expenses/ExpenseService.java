@@ -154,6 +154,7 @@ public class ExpenseService
 
   void deleteExpense(String[] args) throws Exception
   {
+    Objects.requireNonNull(args, "args cannot be null");
     String id = args[2];
     Map<String, Expense> expenseMap = expenseRepository.readLinesFromFileAsMap();
     expenseMap.remove(id);

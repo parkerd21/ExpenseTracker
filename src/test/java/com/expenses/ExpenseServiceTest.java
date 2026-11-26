@@ -202,6 +202,17 @@ public class ExpenseServiceTest
     assertExpenseIncludeId(actual, expense);
   }
 
+  @Test 
+  public void testDeleteExpense_null_args_throws_error()
+  {
+    NullPointerException exception = assertThrows(NullPointerException.class, () -> 
+    {
+      expenseService.deleteExpense(null);
+    });
+
+    assertEquals("args cannot be null", exception.getMessage());
+  }
+
   @Test
   public void testGetSummary_noExpenses()
   {
