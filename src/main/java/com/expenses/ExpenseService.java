@@ -155,6 +155,10 @@ public class ExpenseService
   void deleteExpense(String[] args) throws Exception
   {
     Objects.requireNonNull(args, "args cannot be null");
+
+    EXPENSE_ACTION expenseAction = EXPENSE_ACTION.valueOf(args[0].toUpperCase());
+    if (!expenseAction.equals(EXPENSE_ACTION.DELETE))
+      throw new IllegalArgumentException("invalid arguments for delete");
     String id = args[2];
     Map<String, Expense> expenseMap = expenseRepository.readLinesFromFileAsMap();
     expenseMap.remove(id);

@@ -6,14 +6,8 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
-
-import com.expenses.Expense;
-import com.expenses.ExpenseRepository;
-import com.expenses.ExpenseService;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.when;
 import java.math.BigDecimal;
 import java.time.Clock;
@@ -211,6 +205,17 @@ public class ExpenseServiceTest
     });
 
     assertEquals("args cannot be null", exception.getMessage());
+  }
+
+  @Test 
+  public void testDeleteExpense_empty_string_args_throws_error()
+  {
+    IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> 
+    {
+      expenseService.deleteExpense(new String[]{"", "", ""});
+    });
+
+    assertEquals("No enum constant com.expenses.Expense.EXPENSE_ACTION.", exception.getMessage());
   }
 
   @Test
