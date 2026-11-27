@@ -218,6 +218,17 @@ public class ExpenseServiceTest
     assertEquals("No enum constant com.expenses.Expense.EXPENSE_ACTION.", exception.getMessage());
   }
 
+  @Test 
+  public void testDeleteExpense_one_matching_arg_throws_error()
+  {
+    IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> 
+    {
+      expenseService.deleteExpense(new String[]{"delete"});
+    });
+
+    assertEquals("args cannot be empty", exception.getMessage());
+  }
+
   @Test
   public void testGetSummary_noExpenses()
   {
