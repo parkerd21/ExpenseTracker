@@ -7,6 +7,7 @@ import org.mockito.Mock;
 import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.when;
 import java.math.BigDecimal;
@@ -238,6 +239,18 @@ public class ExpenseServiceTest
     });
 
     assertEquals("invalid arguments for delete", exception.getMessage());
+  }
+
+  @Test
+  public void testDeleteExpense_ID_value_not_found_returns_null() throws Exception
+  {
+    Map<String, Expense> expenseMap = new HashMap<>();
+    Expense expense = new Expense("abc123", "xbox", new BigDecimal("500"), LocalDate.now());
+    expenseMap.put(expense.getId(), expense);
+    when(expenseRepository.readLinesFromFileAsMap()).thenReturn(expenseMap);
+
+    Expense actual = expenseService.deleteExpense(new String[]{"delete", "--id", "bad123"});
+    assertNull(actual);
   }
 
   @Test

@@ -50,8 +50,8 @@ public class ExpenseService
         return "expense updated: " + expense.toString();
       case DELETE:
         // delete --id 1234
-        deleteExpense(args);
-        return "expense deleted";
+        expense = deleteExpense(args);
+        return "expense deleted: " + expense.toString();
       case LIST:
         listExpenses();
         return "List shown successfully";
@@ -152,7 +152,7 @@ public class ExpenseService
     return targetExpense;
   }
 
-  void deleteExpense(String[] args) throws Exception
+  Expense deleteExpense(String[] args) throws Exception
   {
     Objects.requireNonNull(args, "args cannot be null");
     if (args.length < 2)
@@ -161,10 +161,13 @@ public class ExpenseService
     EXPENSE_ACTION expenseAction = EXPENSE_ACTION.valueOf(args[0].toUpperCase());
     if (!expenseAction.equals(EXPENSE_ACTION.DELETE))
       throw new IllegalArgumentException("invalid arguments for delete");
+    
     String id = args[2];
     Map<String, Expense> expenseMap = expenseRepository.readLinesFromFileAsMap();
-    expenseMap.remove(id);
-    expenseRepository.writeLinesToFile(expenseMap);
+    Expense deletedExpense = expenseMap.remove(id);
+    if (deletedExpense != null)
+      expenseRepository.writeLinesToFile(expenseMap);
+    return deletedExpense;
   }
 
   void listExpenses() throws Exception
