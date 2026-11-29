@@ -230,6 +230,17 @@ public class ExpenseServiceTest
   }
 
   @Test
+  public void testDeleteExpense_command_not_delete_throws_error()
+  {
+    IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> 
+    {
+      expenseService.deleteExpense(new String[]{"ADD", "", ""});
+    });
+
+    assertEquals("invalid arguments for delete", exception.getMessage());
+  }
+
+  @Test
   public void testGetSummary_noExpenses()
   {
       String summary = expenseService.getSummary(new String[]{"summary"});
