@@ -226,7 +226,7 @@ public class ExpenseServiceTest
       expenseService.deleteExpense(new String[]{"delete"});
     });
 
-    assertEquals("args cannot be empty", exception.getMessage());
+    assertEquals("delete command is missing arguments", exception.getMessage());
   }
 
   @Test

@@ -156,7 +156,7 @@ public class ExpenseService
   {
     Objects.requireNonNull(args, "args cannot be null");
     if (args.length < 2)
-      throw new IllegalArgumentException("args cannot be empty");
+      throw new IllegalArgumentException("delete command is missing arguments");
 
     EXPENSE_ACTION expenseAction = EXPENSE_ACTION.valueOf(args[0].toUpperCase());
     if (!expenseAction.equals(EXPENSE_ACTION.DELETE))
