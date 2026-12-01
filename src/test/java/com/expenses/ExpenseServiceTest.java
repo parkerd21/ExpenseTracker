@@ -9,6 +9,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import java.math.BigDecimal;
 import java.time.Clock;
@@ -252,6 +253,23 @@ public class ExpenseServiceTest
     Expense actual = expenseService.deleteExpense(new String[]{"delete", "--id", "bad123"});
     assertNull(actual);
   }
+
+  @Test 
+  public void testDeleteExpense_happy_path() throws Exception
+  {
+    Map<String, Expense> expenseMap = new HashMap<>(); 
+    Expense expense1 = new Expense("expense1ID", "xbox", new BigDecimal("500"), LocalDate.now());
+    Expense expense2 = new Expense("expense2ID", "milk", new BigDecimal("3.55"), LocalDate.now());
+    expenseMap.put(expense1.getId(), expense1);
+    expenseMap.put(expense2.getId(), expense2);
+    when(expenseRepository.readLinesFromFileAsMap()).thenReturn(expenseMap);
+
+    Expense actual = expenseService.deleteExpense(new String[]{"delete", "--id", "expense2ID"});
+    assertExpense(expense2, actual);
+
+    verify(expenseRepository).writeLinesToFile(expenseMap);
+  }
+
 
   @Test
   public void testGetSummary_noExpenses()
