@@ -8,14 +8,14 @@
       "type": "java",
       "name": "Hard Coded Args",
       "request": "launch",
-      "mainClass": "ExpenseTracker",
+      "mainClass": "com.expenses.ExpenseTracker",
       "args": ["add", "--description", "Lunch for two", "--amount", 20]
     },
     {
       "type": "java",
       "name": "Prompt for Args",
       "request": "launch",
-      "mainClass": "ExpenseTracker",
+      "mainClass": "com.expenses.ExpenseTracker",
       "args": "${command:SpecifyProgramArgs}"
     },
   ]
