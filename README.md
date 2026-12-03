@@ -7,7 +7,8 @@ Project URL: https://roadmap.sh/projects/expense-tracker
 
 ## To run from command line
 
-**For powershell:**
+**For powershell:**  
+Navigate to project root ~/ExpenseTracker
 
 **list:**  
 `mvn compile exec:java "-Dexec.mainClass=com.expenses.ExpenseTracker" "-Dexec.args=list"`
