@@ -3,7 +3,7 @@ import java.time.Clock;
 // to run from command line
 public class ExpenseTracker 
 {
-  private static final String FILE_PATH = "src/main/resources/expenses.json";
+  private static final String FILE_PATH = "data/expenses.json";
 
   public static void main(String [] args) throws Exception
   {
